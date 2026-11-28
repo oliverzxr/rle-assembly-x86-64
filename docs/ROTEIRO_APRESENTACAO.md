@@ -74,3 +74,17 @@ Use o slide 6 para mostrar os números do exemplo testado (1.163 → 68 → 1.16
 - [ ] `make test` aprovando no computador que vai ser usado.
 - [ ] `bash demonstracao.sh` executado antes de entrar na sala.
 - [ ] Conheço os cinco rótulos do código acima, sem depender de ler um texto decorado.
+
+## Perguntas para explicar o código ao vivo
+
+- **Como o modo chega ao programa?** Em `_start`, a pilha inicial contém `argc` e os ponteiros de `argv`; o código exige quatro argumentos contando o nome do programa e aceita somente `c` ou `d` seguido de byte zero.
+- **O que acontece ao ler o 256º byte igual?** Quando `R13B` já vale 255, o código grava o par anterior e inicia outro com contagem 1. Não incrementa o contador além de 255.
+- **Por que `movzx` na descompressão?** Copia a contagem de 8 bits para `ECX` ou `EDX` e zera os bits superiores, evitando que resíduos participem da contagem ou do tamanho de escrita.
+- **Como funcionam `call` e `ret`?** `call` guarda o endereço de retorno na pilha e desvia; `ret` retira esse endereço e retoma a execução. `gravar_par` usa `escrever` para evitar duplicação.
+- **Quais registradores usa uma syscall?** `RAX` indica a operação e recebe o retorno; nos casos de leitura e escrita, `RDI` é o descritor, `RSI` o endereço e `RDX` o tamanho. `syscall` altera `RCX` e `R11`.
+- **E se `write` gravar apenas parte?** `escrever` avança o endereço em `R8`, reduz os bytes restantes em `R9` e chama `write` novamente. Retorno zero ou negativo é erro; `EINTR` não é repetido.
+- **O cabeçalho comprova a integridade?** Não. Ele e as contagens verificam parte da estrutura; uma alteração que mantenha pares válidos, inclusive um corte entre pares, pode não ser detectada.
+- **O que garante a comparação no teste?** Para cada entrada testada, compara o resultado recuperado byte a byte com o original e compara a saída compactada com um codificador independente. Não prova comportamento para toda entrada possível.
+- **A saída parcial sempre desaparece em caso de erro?** O programa tenta removê-la com `unlink`, mas não verifica o retorno. A limpeza pressupõe que ninguém altere o caminho durante a execução.
+
+A execução de CI de 28/11 confirmou os resultados acima em Linux x86-64. Repita `make test` e `make demo` no computador da apresentação; o CI não substitui esse ensaio.
