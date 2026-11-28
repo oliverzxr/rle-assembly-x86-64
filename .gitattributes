@@ -1,0 +1,9 @@
+* text=auto
+*.s text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.html text eol=lf
+Makefile text eol=lf
+exemplos/*.txt text eol=lf

@@ -1,0 +1,12 @@
+# Binários e artefatos gerados na compilação
+/rle
+/rle.o
+*.rle
+*.restaurado
+
+# Arquivos temporários locais
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/

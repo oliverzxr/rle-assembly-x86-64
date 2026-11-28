@@ -1,0 +1,25 @@
+name: Testes Assembly
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testar:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Instalar ferramentas
+        run: sudo apt-get update && sudo apt-get install -y binutils make python3
+      - name: Confirmar arquitetura Linux x86-64
+        run: |
+          uname -a
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+      - name: Limpar artefatos
+        run: make clean
+      - name: Compilar e testar
+        run: make test
+      - name: Executar demonstração
+        run: make demo
