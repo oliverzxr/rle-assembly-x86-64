@@ -51,7 +51,9 @@ make demo
 make test
 ```
 
-O teste automatizado (Python, **externo ao programa Assembly**) verifica compressão comparada com um codificador de referência independente, restauração byte a byte, decodificação de arquivos montados manualmente, dados binários, sequências maiores que 255, arquivos inválidos e proteção contra sobrescrita e falhas de leitura/escrita com verificação de limpeza. Há também um workflow GitHub Actions para compilar, testar e executar a demonstração a cada push e pull request.
+O teste automatizado (Python, **externo ao programa Assembly**) compara a compressão com um codificador de referência e verifica a restauração byte a byte. Também cobre decodificações independentes, dados binários, sequências maiores que 255, formatos inválidos, proteção contra sobrescrita e falhas de leitura e escrita.
+
+No [CI Linux x86-64 de 28/11/2026](https://github.com/oliverzxr/rle-assembly-x86-64/actions/runs/46170432175), passaram 23 casos de ida e volta, 4 decodificações independentes e 7 formatos inválidos, além das verificações de erros e segurança. A demonstração recuperou exatamente o arquivo de 1.163 bytes após compactá-lo para 68 bytes. Esses resultados se referem aos casos executados; não provam a ausência de defeitos para toda entrada. O workflow recompila, testa e executa a demonstração a cada push e pull request.
 
 ## Estrutura do repositório
 
@@ -60,13 +62,12 @@ O teste automatizado (Python, **externo ao programa Assembly**) verifica compres
 rle.s                         Código-fonte Assembly
 Makefile                      Montagem, ligação e execução de testes
 demonstracao.sh               Demonstração reproduzível
-apresentacao.html             Slides offline (opcionais)
 exemplos/                     Arquivos para testar
   exemplo_curto.txt
   entrada.txt
 testes/testar.py               Testes automatizados
 .github/workflows/tests.yml   Integração contínua
-docs/                          Guia de estudo e roteiro
+docs/AUDITORIA.md             Registro técnico da validação
 ```
 
 ## Decisões e limitações
@@ -80,14 +81,6 @@ docs/                          Guia de estudo e roteiro
 - Uma interrupção de syscall (`EINTR`) é tratada como erro, sem nova tentativa. A assinatura não identifica truncamentos ocorridos exatamente entre pares nem corrupção que preserve a estrutura.
 - O alvo é Linux x86-64; o binário resultante não roda nativamente no Windows PowerShell.
 
-## Documentação para compreender e apresentar
+## Contexto acadêmico
 
-- [Leitura guiada do código, bloco por bloco](docs/LEITURA_GUIADA.md)
-- [Guia rápido dos conceitos](docs/GUIA_RAPIDO.md)
-- [Roteiro da apresentação](docs/ROTEIRO_APRESENTACAO.md)
-- [Plano de estudo até 02/12](docs/PLANO_ATE_02_12.md)
-- [Auditoria e validação pendente](docs/AUDITORIA.md)
-
-## Observação acadêmica
-
-Projeto individual da disciplina de Organização e Arquitetura de Computadores. O objetivo é demonstrar o funcionamento de compressão sem perdas **e justificar as instruções Assembly**, incluindo leitura, escrita, flags, pilha e registradores.
+Projeto individual da disciplina de Organização e Arquitetura de Computadores da UFAL. O código privilegia clareza e usa recursos de baixo nível para tornar o algoritmo e a interface com o sistema operacional fáceis de estudar.
